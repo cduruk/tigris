@@ -36,17 +36,20 @@ app.get('/digg/stream', function(req, res){
   var options = {
     host: 'services.digg.com',
     port: 80,
-    path: '/2.0/stream' + '?' + myQ.query
+    path: '/2.0/stream' + (myQ.query ? '?' + myQ.query : '')
   };
 
   var myReq = http.request(options, function(myRes) {
-    if (options.path.indexOf('event-stream')) {
+    if (options.path.indexOf('event-stream') !== -1) {
       res.writeHead(200, { 'Content-Type': 'text/event-stream'});
     } else {
       res.writeHead(200, { 'Content-Type': 'application/json'});
     }
     myRes.on('data', function (chunk) {
       res.write(chunk);
+    });
+    myRes.on('end', function () {
+      res.end();
     });
   });
 
